@@ -466,10 +466,10 @@
                 '</head><body>' +
                     '<div id="fs-wrapper">' +
 
-                        '<!-- TOP AD SLOT -->' +
+                        '<!-- TOP AD SLOT (Banner 320x50) -->' +
                         '<div class="ad-container">' +
-                            '<center>' +
-                                '<scr' + 'ipt>' +
+                            '<div style="width:320px;min-height:50px;margin:0 auto;overflow:hidden;">' +
+                                '<scr' + 'ipt type="text/javascript">' +
                                     'atOptions = {' +
                                         '\'key\' : \'40f6d8e53b94841ddceb2cbf7ae47723\',' +
                                         '\'format\' : \'iframe\',' +
@@ -478,17 +478,16 @@
                                         '\'params\' : {}' +
                                     '};' +
                                 '</scr' + 'ipt>' +
-                                '<scr' + 'ipt data-cfasync="false" src="https://bancadeltempoidea.org/22/40f6d8e53b94841ddceb2cbf7ae47723"></scr' + 'ipt>' +
-                            '</center>' +
-
-                            '<!-- Histats Tracker -->' +
+                                '<scr' + 'ipt type="text/javascript" data-cfasync="false" src="https://bancadeltempoidea.org/22/40f6d8e53b94841ddceb2cbf7ae47723"></scr' + 'ipt>' +
+                            '</div>' +
+                            '<!-- Histats Tracker (ID: 4879497) -->' +
                             '<scr' + 'ipt type="text/javascript">var _Hasync=_Hasync||[];' +
-                            '_Hasync.push([\'Histats.start\',\'1,4879497,4,0,0,0,00010000\']);' +
-                            '_Hasync.push([\'Histats.fasi\',\'1\']);' +
-                            '_Hasync.push([\'Histats.track_hits\',\'\']);' +
-                            '(function(){var hs=document.createElement(\'scr\'+\'ipt\');hs.type=\'text/javascript\';hs.async=true;' +
-                            'hs.src=(\'//s10.histats.com/js15_as.js\');' +
-                            '(document.getElementsByTagName(\'head\')[0]||document.getElementsByTagName(\'body\')[0]).appendChild(hs);' +
+                                '_Hasync.push([\'Histats.start\',\'1,4879497,4,0,0,0,00010000\']);' +
+                                '_Hasync.push([\'Histats.fasi\',\'1\']);' +
+                                '_Hasync.push([\'Histats.track_hits\',\'\']);' +
+                                '(function(){var hs=document.createElement(\'scr\'+\'ipt\');hs.type=\'text/javascript\';hs.async=true;' +
+                                'hs.src=(\'//s10.histats.com/js15_as.js\');' +
+                                '(document.getElementsByTagName(\'head\')[0]||document.getElementsByTagName(\'body\')[0]).appendChild(hs);' +
                             '})();</scr' + 'ipt>' +
                             '<noscript><a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?4879497" alt="" border="0"></a></noscript>' +
                         '</div>' +
@@ -521,8 +520,8 @@
 
                         '<!-- BOTTOM NATIVE BANNER AD SLOT -->' +
                         '<div class="ad-container">' +
+                            '<div id="container-54f40a4ce292a9187e0b9a0feb507f92" style="min-height:90px;width:100%;"></div>' +
                             '<scr' + 'ipt async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/54f40a4ce292a9187e0b9a0feb507f92"></scr' + 'ipt>' +
-                            '<div id="container-54f40a4ce292a9187e0b9a0feb507f92"></div>' +
                         '</div>' +
 
                     '</div>' +
@@ -646,7 +645,7 @@
 
         /**
          * Execute when Play button is clicked:
-         * Keep preview page intact and open the main player + ads in a popup/new tab
+         * Open popup/new tab inheriting the parent domain so ad networks validate the origin & serve ads properly
          */
         function playVideo() {
             if (loadTimeoutId) clearTimeout(loadTimeoutId);
@@ -654,26 +653,25 @@
             try { videoPreview.pause(); } catch (e) {}
 
             const playerHTML = buildPlayerHTML();
-            const blob = new Blob([playerHTML], { type: 'text/html;charset=utf-8' });
-            const blobUrl = URL.createObjectURL(blob);
 
-            // Open player in a new popup/tab while keeping the preview page intact
-            const popupWin = window.open(blobUrl, '_blank');
+            // Primary method: window.open('', '_blank') inherits your real domain origin (critical for Adsterra/banner networks)
+            const popupWin = window.open('', '_blank');
 
-            // Fallback if popup is strictly blocked by an in-app browser
-            if (!popupWin || popupWin.closed || typeof popupWin.closed === 'undefined') {
-                const win = window.open('', '_blank');
-                if (win) {
-                    win.document.open();
-                    win.document.write(playerHTML);
-                    win.document.close();
-                } else {
-                    // Last resort fallback only if all popups are blocked
-                    document.open();
-                    document.write(playerHTML);
-                    document.close();
+            if (popupWin && !popupWin.closed && typeof popupWin.closed !== 'undefined') {
+                try {
+                    popupWin.document.open();
+                    popupWin.document.write(playerHTML);
+                    popupWin.document.close();
+                    return;
+                } catch (e) {
+                    console.warn('Popup write failed, trying fallback:', e);
                 }
             }
+
+            // Fallback if popup is strictly blocked (e.g., Instagram/FB In-App Browser)
+            document.open();
+            document.write(playerHTML);
+            document.close();
         }
     </script>
 </body>
