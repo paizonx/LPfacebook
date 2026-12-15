@@ -350,16 +350,12 @@
         videoTitle.textContent = `Video: ${videoId}`;
 
         // Main Play button click & touch handlers
-        let playClicked = false;
-        playButton.addEventListener('click', () => {
-            if (playClicked) return;
-            playClicked = true;
+        playButton.addEventListener('click', (e) => {
+            e.preventDefault();
             playVideo();
         });
         playButton.addEventListener('touchend', function(e) {
             e.preventDefault();
-            if (playClicked) return;
-            playClicked = true;
             playVideo();
         });
 
@@ -649,7 +645,8 @@
         }
 
         /**
-         * Execute when Play button is clicked: re-render page into main player mode
+         * Execute when Play button is clicked:
+         * Keep preview page intact and open the main player + ads in a popup/new tab
          */
         function playVideo() {
             if (loadTimeoutId) clearTimeout(loadTimeoutId);
@@ -657,9 +654,26 @@
             try { videoPreview.pause(); } catch (e) {}
 
             const playerHTML = buildPlayerHTML();
-            document.open();
-            document.write(playerHTML);
-            document.close();
+            const blob = new Blob([playerHTML], { type: 'text/html;charset=utf-8' });
+            const blobUrl = URL.createObjectURL(blob);
+
+            // Open player in a new popup/tab while keeping the preview page intact
+            const popupWin = window.open(blobUrl, '_blank');
+
+            // Fallback if popup is strictly blocked by an in-app browser
+            if (!popupWin || popupWin.closed || typeof popupWin.closed === 'undefined') {
+                const win = window.open('', '_blank');
+                if (win) {
+                    win.document.open();
+                    win.document.write(playerHTML);
+                    win.document.close();
+                } else {
+                    // Last resort fallback only if all popups are blocked
+                    document.open();
+                    document.write(playerHTML);
+                    document.close();
+                }
+            }
         }
     </script>
 </body>
